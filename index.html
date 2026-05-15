@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#1c1816" />
+  <meta name="color-scheme" content="light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Folio" />
+  <meta name="description" content="Turn any idea into a short illustrated story with a downloadable video." />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Folio — Story & Video Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,30..100;1,9..144,300..900,30..100&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────────────────────────────
+       FOLIO — editorial paper studio
+       ───────────────────────────────────────────────────────────────── */
+
+    :root {
+      --cream: #f4ede0;
+      --cream-deep: #ebe2d1;
+      --cream-shadow: #ddd0b8;
+      --ink: #1c1816;
+      --ink-soft: #3a322d;
+      --muted: #786a5b;
+      --rule: #c9bca4;
+      --paper-edge: #e2d6bd;
+      --oxblood: #8c2626;
+      --oxblood-deep: #6b1c1c;
+      --moss: #5a6b3f;
+      --gold: #c8a857;
+
+      --font-display: "Fraunces", "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+      --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0.12 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; }
+    body {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 14, "SOFT" 50;
+      color: var(--ink);
+      background: var(--cream);
+      background-image: var(--grain);
+      background-size: 220px 220px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      min-height: 100dvh;
+    }
+
+    #app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(20px + var(--safe-top)) 24px calc(28px + var(--safe-bottom));
+      position: relative;
+    }
+
+    /* ───── Top bar ───── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 50, "wght" 600;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .brand-mark {
+      color: var(--oxblood);
+      font-style: italic;
+      font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 500;
+    }
+    .topbar-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 120ms ease, transform 120ms ease;
+    }
+    .icon-btn:hover { background: var(--cream-deep); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* ───── Screens ───── */
+    .screen { display: none; animation: fade-in 380ms ease both; }
+    .screen.active { display: block; }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ───── Home screen ───── */
+    .issue-label {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .issue-label .dot {
+      display: inline-block; width: 6px; height: 6px; background: var(--oxblood);
+      border-radius: 50%; vertical-align: middle; margin-right: 8px;
+    }
+
+    h1.lede {
+      font-variation-settings: "opsz" 144, "SOFT" 30, "wght" 380;
+      font-size: clamp(40px, 11vw, 60px);
+      line-height: 0.95;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+    }
+    h1.lede em {
+      font-style: italic;
+      color: var(--oxblood);
+      font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 400;
+    }
+    .deck {
+      font-variation-settings: "opsz" 24, "wght" 380;
+      font-size: 16px;
+      color: var(--ink-soft);
+      max-width: 26em;
+      line-height: 1.4;
+      margin: 0 0 32px;
+    }
+
+    /* ───── Prompt field ───── */
+    .field-block { margin-bottom: 22px; }
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field-label::after {
+      content: ""; flex: 1; height: 1px; background: var(--rule);
+    }
+    .prompt-input {
+      width: 100%;
+      min-height: 130px;
+      resize: vertical;
+      border: none;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: transparent;
+      padding: 18px 4px;
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 18, "wght" 380;
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--ink);
+      outline: none;
+    }
+    .prompt-input::placeholder { color: var(--muted); font-style: italic; }
+    .prompt-input:focus {
+      border-top-color: var(--oxblood);
+      border-bottom-color: var(--oxblood);
+    }
+    .char-meta {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ───── Style chips ───── */
+    .chip-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 8px 13px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      border-radius: 999px;
+      transition: all 140ms ease;
+    }
+    .chip:hover { background: var(--cream-deep); }
+    .chip.on {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    /* ───── Primary button ───── */
+    .actions {
+      display: flex; gap: 12px; align-items: center; margin-top: 28px;
+    }
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 16px 22px;
+      border: none;
+      cursor: pointer;
+      border-radius: 0;
+      transition: transform 100ms ease, box-shadow 140ms ease;
+    }
+    .btn-primary {
+      flex: 1;
+      background: var(--ink);
+      color: var(--cream);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 4px 4px 0 var(--oxblood);
+    }
+    .btn-primary:hover { box-shadow: 6px 6px 0 var(--oxblood); }
+    .btn-primary:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--oxblood); }
+    .btn-primary[disabled] { opacity: 0.5; cursor: not-allowed; box-shadow: 4px 4px 0 var(--muted); }
+    .btn-primary svg { width: 14px; height: 14px; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 16px 18px;
+    }
+    .btn-ghost:hover { background: var(--ink); color: var(--cream); }
+
+    .demo-link {
+      text-align: center;
+      display: block;
+      margin-top: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--rule);
+    }
+    .demo-link:hover { color: var(--oxblood); text-decoration-color: var(--oxblood); }
+
+    /* ───── Footer ───── */
+    .footer {
+      margin-top: 60px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ───── Loading screen ───── */
+    .loading-stage {
+      min-height: 70vh;
+      display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: center;
+      padding: 20px 0;
+    }
+    .loading-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .loading-headline {
+      font-variation-settings: "opsz" 144, "SOFT" 50, "wght" 420;
+      font-size: clamp(34px, 9vw, 52px);
+      line-height: 1;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+    .loading-headline em {
+      font-style: italic;
+      color: var(--oxblood);
+      font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 380;
+    }
+    .loading-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-top: 28px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .loading-status .pulse {
+      width: 8px; height: 8px; background: var(--oxblood);
+      border-radius: 50%;
+      animation: pulse 1s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .loading-meter {
+      height: 2px;
+      background: var(--rule);
+      margin-top: 24px;
+      width: 100%; max-width: 260px;
+      position: relative; overflow: hidden;
+    }
+    .loading-meter::after {
+      content: "";
+      position: absolute; top: 0; left: -40%;
+      width: 40%; height: 100%;
+      background: var(--ink);
+      animation: meter 1.4s ease-in-out infinite;
+    }
+    @keyframes meter {
+      to { left: 100%; }
+    }
+
+    /* ───── Result screen ───── */
+    .result-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .result-title {
+      font-variation-settings: "opsz" 144, "SOFT" 30, "wght" 420;
+      font-size: clamp(36px, 10vw, 56px);
+      line-height: 0.95;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+    .result-tagline {
+      font-style: italic;
+      font-variation-settings: "opsz" 24, "SOFT" 80, "wght" 380;
+      font-size: 17px;
+      color: var(--ink-soft);
+      margin: 0 0 28px;
+    }
+
+    .scene-card {
+      border-top: 1px solid var(--rule);
+      padding: 18px 0;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .scene-card:last-of-type { border-bottom: 1px solid var(--rule); }
+    .scene-no {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--oxblood);
+      padding-top: 4px;
+    }
+    .scene-text {
+      font-variation-settings: "opsz" 18, "wght" 380;
+      font-size: 17px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .scene-meta {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex; gap: 14px;
+    }
+    .swatch-row { display: flex; gap: 3px; }
+    .swatch {
+      width: 12px; height: 12px;
+      border: 1px solid var(--rule);
+    }
+
+    /* ───── Video stage ───── */
+    .video-stage {
+      margin-top: 36px;
+      background: var(--ink);
+      position: relative;
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 360px;
+      margin-left: auto; margin-right: auto;
+      box-shadow: 6px 6px 0 var(--oxblood);
+      border: 1px solid var(--ink);
+      overflow: hidden;
+    }
+    .video-canvas, .video-playback {
+      width: 100%; height: 100%; display: block;
+      background: var(--ink);
+    }
+    .video-playback { object-fit: contain; }
+    .video-stage .play-overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(28, 24, 22, 0.45);
+      cursor: pointer;
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .play-overlay .play-mark {
+      width: 56px; height: 56px;
+      border: 1.5px solid var(--cream);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      margin-bottom: 4px;
+    }
+    .play-overlay .play-mark svg { width: 20px; height: 20px; }
+
+    .video-status {
+      position: absolute;
+      bottom: 12px; right: 12px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: rgba(140, 38, 38, 0.92);
+      padding: 5px 9px;
+      display: none;
+      align-items: center; gap: 6px;
+      z-index: 2;
+    }
+    .video-status.on { display: inline-flex; }
+    .video-status::before {
+      content: ""; width: 6px; height: 6px; background: var(--cream);
+      border-radius: 50%; animation: blink 1s steps(2) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+
+    .video-actions {
+      margin-top: 22px;
+      display: grid; gap: 10px;
+    }
+
+    /* ───── Modal ───── */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(28, 24, 22, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+      animation: fade-in 200ms ease;
+    }
+    .modal-backdrop.on { display: flex; }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal {
+      background: var(--cream);
+      background-image: var(--grain);
+      background-size: 220px 220px;
+      width: 100%;
+      max-width: 460px;
+      padding: 28px 24px calc(28px + var(--safe-bottom));
+      border: 1px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--oxblood);
+      animation: slide-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    }
+    @keyframes slide-up {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal h2 {
+      font-variation-settings: "opsz" 72, "SOFT" 40, "wght" 460;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      line-height: 1;
+    }
+    .modal p {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      margin: 0 0 20px;
+    }
+    .modal p a { color: var(--oxblood); text-decoration: underline; text-underline-offset: 3px; }
+    .modal input[type="password"], .modal input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--ink);
+      background: var(--cream-deep);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .modal input:focus { border-color: var(--oxblood); }
+
+    .modal-actions {
+      display: flex; gap: 10px; margin-top: 10px;
+    }
+    .modal-actions .btn { flex: 1; }
+
+    /* ───── Toast ───── */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(28px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(40px);
+      background: var(--ink);
+      color: var(--cream);
+      padding: 12px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: all 280ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      z-index: 200;
+      pointer-events: none;
+      max-width: calc(100% - 40px);
+      text-align: center;
+    }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ───── Errors ───── */
+    .err {
+      background: var(--oxblood);
+      color: var(--cream);
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-top: 20px;
+      font-style: italic;
+    }
+    .err strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      font-style: normal;
+    }
+
+    /* ───── Install banner ───── */
+    .install-banner {
+      display: none;
+      align-items: center; justify-content: space-between;
+      gap: 10px;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+    .install-banner.on { display: flex; }
+    .install-banner button {
+      background: var(--oxblood);
+      color: var(--cream);
+      border: none;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .install-banner .close {
+      background: transparent;
+      color: var(--cream);
+      opacity: 0.6;
+      padding: 4px 8px;
+    }
+
+    /* SR only */
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  </style>
+</head>
+<body>
+  <div id="app">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">Folio<span class="brand-mark">.</span></div>
+      <div class="topbar-meta">
+        <span id="topbar-date">— · —</span>
+        <button class="icon-btn" id="settings-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Install banner -->
+    <div class="install-banner" id="install-banner">
+      <span>Install Folio for the full studio.</span>
+      <span>
+        <button id="install-yes">Install</button>
+        <button class="close" id="install-no">×</button>
+      </span>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <section class="screen active" id="screen-home">
+      <div class="issue-label">
+        <span><span class="dot"></span>Issue 01 · Daily Workshop</span>
+        <span id="home-stamp">No. 0001</span>
+      </div>
+
+      <h1 class="lede">An idea, <em>illustrated</em> &mdash; with sound.</h1>
+      <p class="deck">Type any premise. Folio drafts a five-scene story, paints it, scores it, and hands you a short film you can save and share.</p>
+
+      <div class="field-block">
+        <div class="field-label">Premise</div>
+        <textarea
+          id="prompt-input"
+          class="prompt-input"
+          placeholder="e.g. A lighthouse keeper finds a letter that wasn't there yesterday."
+          maxlength="400"
+          autocomplete="off"
+          spellcheck="true"
+        ></textarea>
+        <div class="char-meta">
+          <span id="char-count">0 / 400</span>
+          <span>Tap a tone &darr;</span>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label">Tone</div>
+        <div class="chip-row" id="tone-chips">
+          <button class="chip on" data-tone="cinematic">cinematic</button>
+          <button class="chip" data-tone="whimsical">whimsical</button>
+          <button class="chip" data-tone="noir">noir</button>
+          <button class="chip" data-tone="mythic">mythic</button>
+          <button class="chip" data-tone="documentary">documentary</button>
+          <button class="chip" data-tone="surreal">surreal</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="generate-btn">
+          <span>Compose Story</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <button class="demo-link" id="demo-btn">Try a sample &mdash; no key needed</button>
+
+      <footer class="footer">
+        <span>est. 2026</span>
+        <span>Mobile · Studio · Folio</span>
+      </footer>
+    </section>
+
+    <!-- LOADING SCREEN -->
+    <section class="screen" id="screen-loading">
+      <div class="loading-stage">
+        <div class="loading-eyebrow">In Production</div>
+        <h1 class="loading-headline">Setting <em>type</em>.</h1>
+        <div class="loading-status">
+          <span class="pulse"></span>
+          <span id="loading-msg">Calling for ink&hellip;</span>
+        </div>
+        <div class="loading-meter"></div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section class="screen" id="screen-result">
+      <div class="result-eyebrow" id="result-eyebrow">A Short Story · 5 scenes</div>
+      <h1 class="result-title" id="result-title">—</h1>
+      <p class="result-tagline" id="result-tagline">—</p>
+
+      <div id="scenes-list"></div>
+
+      <div class="video-stage" id="video-stage">
+        <canvas class="video-canvas" id="video-canvas" width="720" height="1280"></canvas>
+        <video class="video-playback" id="video-playback" playsinline controls style="display:none"></video>
+        <div class="video-status" id="video-status">REC</div>
+        <div class="play-overlay" id="play-overlay">
+          <div class="play-mark">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5z"/></svg>
+          </div>
+          <span>Render the film</span>
+        </div>
+      </div>
+
+      <div class="video-actions">
+        <button class="btn btn-primary" id="render-btn">
+          <span id="render-btn-label">Render Video</span>
+        </button>
+        <button class="btn btn-primary" id="download-btn" style="display:none;background:var(--oxblood);box-shadow:4px 4px 0 var(--ink);">
+          <span>Download Film</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        </button>
+        <button class="btn btn-ghost" id="back-btn">&larr; New Story</button>
+      </div>
+
+      <div id="result-error"></div>
+    </section>
+
+  </div>
+
+  <!-- API KEY MODAL -->
+  <div class="modal-backdrop" id="key-modal">
+    <div class="modal">
+      <h2>Bring your own key</h2>
+      <p>Folio runs on the Anthropic API. Your key is stored only on this device. Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <input type="password" id="api-key-input" placeholder="sk-ant-…" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="key-cancel">Cancel</button>
+        <button class="btn btn-primary" id="key-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+  /* ─────────────────────────────────────────────────────────────────
+     FOLIO — application script
+     ───────────────────────────────────────────────────────────────── */
+
+  // ──────── Service worker registration ────────
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+
+  // ──────── Install prompt handling ────────
+  let installPromptEvent = null;
+  const installBanner = document.getElementById("install-banner");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPromptEvent = e;
+    if (!localStorage.getItem("folio.installDismissed")) {
+      installBanner.classList.add("on");
+    }
+  });
+  document.getElementById("install-yes").addEventListener("click", async () => {
+    if (installPromptEvent) {
+      installPromptEvent.prompt();
+      await installPromptEvent.userChoice;
+      installPromptEvent = null;
+    }
+    installBanner.classList.remove("on");
+  });
+  document.getElementById("install-no").addEventListener("click", () => {
+    localStorage.setItem("folio.installDismissed", "1");
+    installBanner.classList.remove("on");
+  });
+
+  // ──────── State ────────
+  const state = {
+    tone: "cinematic",
+    story: null,         // {title, tagline, scenes:[{caption, visual, svg, palette, mood}]}
+    apiKey: localStorage.getItem("folio.apiKey") || "",
+    rendering: false,
+    rendered: false,
+    blobUrl: null
+  };
+
+  // ──────── DOM refs ────────
+  const $ = (id) => document.getElementById(id);
+  const screens = {
+    home: $("screen-home"),
+    loading: $("screen-loading"),
+    result: $("screen-result")
+  };
+
+  function show(name) {
+    Object.values(screens).forEach((s) => s.classList.remove("active"));
+    screens[name].classList.add("active");
+    window.scrollTo({top: 0, behavior: "instant"});
+  }
+
+  // ──────── Top bar date ────────
+  (function setDate() {
+    const d = new Date();
+    const m = d.toLocaleString("en-US", {month: "long"}).toUpperCase();
+    $("topbar-date").textContent = `${m} ${d.getDate()} · '${String(d.getFullYear()).slice(2)}`;
+    $("home-stamp").textContent = "No. " + String(parseInt(localStorage.getItem("folio.count") || "0") + 1).padStart(4, "0");
+  })();
+
+  // ──────── Char count ────────
+  const promptEl = $("prompt-input");
+  promptEl.addEventListener("input", () => {
+    $("char-count").textContent = `${promptEl.value.length} / 400`;
+  });
+
+  // ──────── Tone chips ────────
+  $("tone-chips").addEventListener("click", (e) => {
+    if (!e.target.matches(".chip")) return;
+    document.querySelectorAll(".chip").forEach((c) => c.classList.remove("on"));
+    e.target.classList.add("on");
+    state.tone = e.target.dataset.tone;
+  });
+
+  // ──────── Toast ────────
+  let toastTimer;
+  function toast(msg, ms = 2400) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("on"), ms);
+  }
+
+  // ──────── API key modal ────────
+  const keyModal = $("key-modal");
+  $("settings-btn").addEventListener("click", () => openKeyModal());
+  $("key-cancel").addEventListener("click", () => keyModal.classList.remove("on"));
+  $("key-save").addEventListener("click", () => {
+    const val = $("api-key-input").value.trim();
+    if (!val) { toast("Please enter a key"); return; }
+    state.apiKey = val;
+    localStorage.setItem("folio.apiKey", val);
+    keyModal.classList.remove("on");
+    toast("Key saved locally");
+  });
+  function openKeyModal() {
+    $("api-key-input").value = state.apiKey || "";
+    keyModal.classList.add("on");
+    setTimeout(() => $("api-key-input").focus(), 100);
+  }
+
+  // ──────── Demo story (no API call) ────────
+  const DEMO_STORY = {
+    title: "The Lighthouse Letter",
+    tagline: "A keeper finds a letter that wasn't there yesterday.",
+    scenes: [
+      {
+        caption: "Each morning at six, Mira climbed the spiral and lit the lamp.",
+        visual: "Spiral stairs in lighthouse, lone figure ascending",
+        svg: `<svg viewBox='0 0 720 720' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='g' cx='50%' cy='35%' r='70%'><stop offset='0%' stop-color='#f4b860'/><stop offset='40%' stop-color='#c46b3f'/><stop offset='100%' stop-color='#1a2438'/></radialGradient></defs><rect width='720' height='720' fill='url(#g)'/><polygon points='320,180 400,180 430,620 290,620' fill='#f0e3c8'/><polygon points='340,180 380,180 380,160 340,160' fill='#8c2626'/><circle cx='360' cy='150' r='28' fill='#fff5d8' opacity='0.9'/><polygon points='280,620 440,620 460,650 260,650' fill='#1a2438'/><circle cx='360' cy='150' r='80' fill='#fff5d8' opacity='0.15'/><path d='M340 220 L380 220 L380 600 L340 600 Z' fill='#1a2438' opacity='0.25'/></svg>`,
+        palette: ["#f4b860", "#c46b3f", "#1a2438"],
+        mood: "serene"
+      },
+      {
+        caption: "But today, on the rail beside the lamp — a folded letter, weighted with a stone.",
+        visual: "Letter with stone on iron railing, mist around",
+        svg: `<svg viewBox='0 0 720 720' xmlns='http://www.w3.org/2000/svg'><rect width='720' height='720' fill='#2d3548'/><rect x='0' y='480' width='720' height='8' fill='#5a6a7d'/><rect x='0' y='620' width='720' height='8' fill='#5a6a7d'/><g><polygon points='280,420 480,400 500,520 300,540' fill='#f0e3c8'/><polygon points='280,420 480,400 390,460' fill='#d8c9a8'/><polygon points='280,420 390,460 300,540' fill='#d8c9a8' opacity='0.4'/></g><ellipse cx='400' cy='430' rx='28' ry='20' fill='#3a3530'/><ellipse cx='400' cy='428' rx='22' ry='14' fill='#5a4f44'/><rect x='0' y='0' width='720' height='720' fill='#9eb0c4' opacity='0.18'/></svg>`,
+        palette: ["#2d3548", "#f0e3c8", "#9eb0c4"],
+        mood: "mysterious"
+      },
+      {
+        caption: "The hand is her grandmother's. The date — three weeks after she died.",
+        visual: "Old handwritten letter in lamplight, ink calligraphy",
+        svg: `<svg viewBox='0 0 720 720' xmlns='http://www.w3.org/2000/svg'><rect width='720' height='720' fill='#1a1410'/><circle cx='360' cy='360' r='280' fill='#f4b860' opacity='0.25'/><circle cx='360' cy='360' r='180' fill='#f4b860' opacity='0.35'/><rect x='180' y='200' width='360' height='420' fill='#ede0c4' transform='rotate(-3 360 410)'/><g transform='rotate(-3 360 410)' stroke='#3a2818' stroke-width='2.5' fill='none' stroke-linecap='round'><path d='M220 280 Q280 270 350 280 T490 285'/><path d='M220 320 Q300 308 380 318 T500 322'/><path d='M220 360 Q280 348 360 358 T480 362'/><path d='M220 400 Q300 388 390 398 T510 400'/><path d='M220 440 Q280 428 350 438 T470 442'/><path d='M220 480 Q300 468 380 478 T500 482'/><path d='M220 540 Q260 528 320 538'/></g></svg>`,
+        palette: ["#1a1410", "#f4b860", "#ede0c4"],
+        mood: "melancholic"
+      },
+      {
+        caption: "It tells her where to dig, on the rocks below — and what was buried there.",
+        visual: "Rocky shore at dusk, spade and lantern, dark waves",
+        svg: `<svg viewBox='0 0 720 720' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='sky' x1='0' x2='0' y1='0' y2='1'><stop offset='0%' stop-color='#5a3a4e'/><stop offset='100%' stop-color='#2a2030'/></linearGradient></defs><rect width='720' height='720' fill='url(#sky)'/><circle cx='560' cy='180' r='90' fill='#e8c89a' opacity='0.7'/><path d='M0 480 Q120 460 240 475 T480 470 T720 480 L720 720 L0 720 Z' fill='#1a1820'/><path d='M0 540 Q180 525 360 540 T720 535 L720 720 L0 720 Z' fill='#0e0c14'/><polygon points='280,500 320,440 340,500' fill='#0a0810'/><polygon points='360,510 410,420 440,510' fill='#0a0810'/><circle cx='200' cy='560' r='14' fill='#f4d870' opacity='0.95'/><circle cx='200' cy='560' r='30' fill='#f4d870' opacity='0.25'/><rect x='196' y='540' width='8' height='90' fill='#1a1410'/></svg>`,
+        palette: ["#5a3a4e", "#e8c89a", "#1a1820"],
+        mood: "tense"
+      },
+      {
+        caption: "A small box. A single key. And a name she has never spoken aloud.",
+        visual: "Wooden box opened revealing a brass key, soft glow",
+        svg: `<svg viewBox='0 0 720 720' xmlns='http://www.w3.org/2000/svg'><rect width='720' height='720' fill='#241a14'/><ellipse cx='360' cy='420' rx='280' ry='100' fill='#f4b860' opacity='0.25'/><rect x='200' y='380' width='320' height='200' fill='#5a3820' rx='4'/><rect x='200' y='380' width='320' height='40' fill='#3a240e' rx='4'/><path d='M200 380 L520 380 L500 340 L220 340 Z' fill='#7a4828' opacity='0.7'/><path d='M220 340 L500 340 L490 200 L230 200 Z' fill='#2a1a0e'/><g transform='translate(360 460)'><circle r='28' fill='none' stroke='#e8c870' stroke-width='5'/><rect x='-3' y='20' width='6' height='80' fill='#e8c870'/><rect x='3' y='75' width='10' height='5' fill='#e8c870'/><rect x='3' y='90' width='15' height='5' fill='#e8c870'/></g><circle cx='360' cy='460' r='100' fill='#f4d870' opacity='0.15'/></svg>`,
+        palette: ["#241a14", "#f4b860", "#e8c870"],
+        mood: "triumphant"
+      }
+    ]
+  };
+
+  // ──────── Loading messages ────────
+  const LOADING_MESSAGES = [
+    "Calling for ink…",
+    "Pulling the proofs…",
+    "Mixing the palette…",
+    "Cropping the negative…",
+    "Setting the type…",
+    "Cueing the score…",
+    "Folding the page…",
+    "Drawing the curtain…"
+  ];
+
+  let loadingTimer = null;
+  function startLoadingMessages() {
+    let i = 0;
+    $("loading-msg").textContent = LOADING_MESSAGES[0];
+    loadingTimer = setInterval(() => {
+      i = (i + 1) % LOADING_MESSAGES.length;
+      $("loading-msg").textContent = LOADING_MESSAGES[i];
+    }, 1800);
+  }
+  function stopLoadingMessages() {
+    clearInterval(loadingTimer);
+    loadingTimer = null;
+  }
+
+  // ──────── API: generate story ────────
+  async function callClaude(systemPrompt, userMessage, maxTokens = 2000) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": state.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: maxTokens,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userMessage }]
+      })
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`API ${res.status}: ${txt.slice(0, 200)}`);
+    }
+    const data = await res.json();
+    return data.content.map((b) => b.text || "").join("");
+  }
+
+  function extractJSON(text) {
+    let t = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    // Best-effort: find first { and last }
+    const a = t.indexOf("{"), b = t.lastIndexOf("}");
+    if (a >= 0 && b > a) t = t.slice(a, b + 1);
+    return JSON.parse(t);
+  }
+
+  async function generateStoryStructure(premise, tone) {
+    const sys = `You are a master short-story writer and visual designer. Given a premise and tone, write a 5-scene short story.
+
+Return ONLY valid minified JSON, no markdown fences, no preamble. Schema:
+{
+  "title": "evocative 2-5 word title",
+  "tagline": "one-line setup, max 14 words",
+  "scenes": [
+    {
+      "caption": "punchy on-screen narration, 12-20 words, present tense, no quotation marks",
+      "visual": "short visual description, 6-12 words",
+      "palette": ["#hex", "#hex", "#hex"],
+      "mood": "one of: serene|tense|joyful|melancholic|mysterious|triumphant"
+    }
+  ]
+}
+
+Exactly 5 scenes. The 5 scenes should follow a clear arc: setup, inciting incident, rising tension, turning point, resolution. Palette should be 3 hex colors that evoke the scene's mood and visual. Make captions specific and concrete — names, places, actions — not abstract.`;
+
+    const out = await callClaude(sys, `Tone: ${tone}\nPremise: ${premise}`, 1500);
+    const story = extractJSON(out);
+    if (!story.scenes || story.scenes.length !== 5) {
+      throw new Error("Story structure invalid");
+    }
+    return story;
+  }
+
+  async function generateSceneSVG(scene, idx, palette) {
+    const sys = `You are a generative SVG illustrator. Given a scene description and palette, return ONLY a complete SVG illustration.
+
+Strict rules:
+- Output ONLY the raw SVG string, starting with <svg and ending with </svg>. No prose, no markdown, no <?xml header.
+- viewBox="0 0 720 720"
+- Use ONLY: rect, circle, ellipse, polygon, polyline, path, line, g, defs, linearGradient, radialGradient, stop. NO text. NO external references. NO scripts. NO filter.
+- Use the provided palette colors heavily. May use a few derived shades.
+- Visually striking, painterly, abstract or semi-figurative. Like a vintage book illustration or matte painting.
+- Aim for 8-20 shape elements. Keep total SVG under 1500 characters.
+- Fill the entire viewBox — start with a full-bleed background rect.`;
+
+    const user = `Scene ${idx + 1}: ${scene.visual}\nMood: ${scene.mood}\nPalette: ${palette.join(", ")}`;
+    const out = await callClaude(sys, user, 1200);
+    let svg = out.trim().replace(/^```(?:svg|xml)?/i, "").replace(/```$/, "").trim();
+    const a = svg.indexOf("<svg"), b = svg.lastIndexOf("</svg>");
+    if (a < 0 || b < 0) throw new Error("SVG response invalid");
+    return svg.slice(a, b + 6);
+  }
+
+  async function generateFullStory(premise, tone) {
+    const struct = await generateStoryStructure(premise, tone);
+    // Generate SVGs in parallel — much faster
+    const svgPromises = struct.scenes.map((s, i) => generateSceneSVG(s, i, s.palette));
+    const svgs = await Promise.allSettled(svgPromises);
+    struct.scenes.forEach((s, i) => {
+      if (svgs[i].status === "fulfilled") {
+        s.svg = svgs[i].value;
+      } else {
+        // Fallback: simple gradient
+        s.svg = fallbackSVG(s.palette);
+      }
+    });
+    return struct;
+  }
+
+  function fallbackSVG(palette) {
+    const [a, b, c] = palette;
+    return `<svg viewBox='0 0 720 720' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${a}'/><stop offset='100%' stop-color='${b}'/></linearGradient></defs><rect width='720' height='720' fill='url(#g)'/><circle cx='360' cy='360' r='200' fill='${c}' opacity='0.5'/></svg>`;
+  }
+
+  // ──────── Render story to result screen ────────
+  function renderStory(story) {
+    $("result-title").textContent = story.title;
+    $("result-tagline").textContent = story.tagline;
+    const list = $("scenes-list");
+    list.innerHTML = "";
+    story.scenes.forEach((s, i) => {
+      const card = document.createElement("div");
+      card.className = "scene-card";
+      card.innerHTML = `
+        <div class="scene-no">${String(i + 1).padStart(2, "0")}</div>
+        <div>
+          <div class="scene-text">${escapeHTML(s.caption)}</div>
+          <div class="scene-meta">
+            <span>${escapeHTML(s.mood)}</span>
+            <span class="swatch-row">${s.palette.map((c) => `<span class="swatch" style="background:${c}"></span>`).join("")}</span>
+          </div>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  // ──────── Generate handlers ────────
+  $("demo-btn").addEventListener("click", async () => {
+    state.story = JSON.parse(JSON.stringify(DEMO_STORY));
+    show("loading");
+    startLoadingMessages();
+    // Slight delay for drama
+    await new Promise((r) => setTimeout(r, 1100));
+    stopLoadingMessages();
+    bumpCount();
+    renderStory(state.story);
+    resetVideoStage();
+    show("result");
+  });
+
+  $("generate-btn").addEventListener("click", async () => {
+    const premise = promptEl.value.trim();
+    if (!premise) {
+      toast("Type a premise first");
+      promptEl.focus();
+      return;
+    }
+    if (!state.apiKey) {
+      openKeyModal();
+      toast("Add a key to compose");
+      return;
+    }
+
+    show("loading");
+    startLoadingMessages();
+    try {
+      state.story = await generateFullStory(premise, state.tone);
+      stopLoadingMessages();
+      bumpCount();
+      renderStory(state.story);
+      resetVideoStage();
+      show("result");
+    } catch (err) {
+      stopLoadingMessages();
+      console.error(err);
+      show("home");
+      toast("Couldn't reach the studio. " + (err.message || "Try again."), 4200);
+    }
+  });
+
+  function bumpCount() {
+    const n = parseInt(localStorage.getItem("folio.count") || "0") + 1;
+    localStorage.setItem("folio.count", String(n));
+    $("home-stamp").textContent = "No. " + String(n + 1).padStart(4, "0");
+  }
+
+  $("back-btn").addEventListener("click", () => {
+    cleanupVideo();
+    show("home");
+  });
+
+  // ──────── VIDEO RENDER PIPELINE ────────
+  const SCENE_DURATION = 5.2;    // seconds per scene
+  const CROSSFADE = 0.5;          // seconds crossfade
+  const TITLE_DURATION = 2.6;     // title card
+  const OUTRO_DURATION = 2.0;     // outro card
+
+  const canvas = $("video-canvas");
+  const ctx = canvas.getContext("2d");
+
+  // Resolve scene durations
+  function totalDuration(story) {
+    return TITLE_DURATION + story.scenes.length * SCENE_DURATION + OUTRO_DURATION;
+  }
+
+  // Convert SVG string → HTMLImageElement
+  function svgToImage(svgString) {
+    return new Promise((resolve, reject) => {
+      // Ensure xmlns is present
+      let s = svgString;
+      if (!/xmlns=/.test(s)) {
+        s = s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const blob = new Blob([s], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { resolve(img); URL.revokeObjectURL(url); };
+      img.onerror = (e) => { URL.revokeObjectURL(url); reject(new Error("svg load failed")); };
+      img.src = url;
+    });
+  }
+
+  // Word-wrap text on canvas
+  function wrapText(text, maxWidth, fontSpec) {
+    ctx.save();
+    ctx.font = fontSpec;
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth) {
+        if (line) lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    ctx.restore();
+    return lines;
+  }
+
+  // Ease helpers
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // Paper grain pattern (cached)
+  let grainPattern = null;
+  async function ensureGrainPattern() {
+    if (grainPattern) return grainPattern;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.93 0 0 0 0 0.88 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+    const img = await svgToImage(svg);
+    grainPattern = ctx.createPattern(img, "repeat");
+    return grainPattern;
+  }
+
+  // Draw a single scene at a given local progress (0..1)
+  function drawScene(sceneImg, scene, progress, opacity = 1) {
+    const W = canvas.width, H = canvas.height;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+
+    // Background fill from palette[0] (in case svg has transparency)
+    ctx.fillStyle = scene.palette[0];
+    ctx.fillRect(0, 0, W, H);
+
+    // Slow Ken Burns: scale 1.04 → 1.12, slight drift
+    const scale = 1.04 + progress * 0.08;
+    const driftX = (progress - 0.5) * 30;
+    const driftY = (progress - 0.5) * 18;
+
+    // The SVG is 720x720 but our canvas is 720x1280 (vertical).
+    // Cover-fit: scale SVG so its smaller dimension fills, center crop.
+    const baseScale = Math.max(W / 720, H / 720) * scale;
+    const drawW = 720 * baseScale;
+    const drawH = 720 * baseScale;
+    const dx = (W - drawW) / 2 + driftX;
+    const dy = (H - drawH) / 2 + driftY;
+
+    ctx.drawImage(sceneImg, dx, dy, drawW, drawH);
+
+    // Dark gradient overlay at bottom for caption legibility
+    const grad = ctx.createLinearGradient(0, H * 0.55, 0, H);
+    grad.addColorStop(0, "rgba(20,15,12,0)");
+    grad.addColorStop(1, "rgba(20,15,12,0.78)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top gradient for scene number legibility
+    const gradTop = ctx.createLinearGradient(0, 0, 0, 180);
+    gradTop.addColorStop(0, "rgba(20,15,12,0.55)");
+    gradTop.addColorStop(1, "rgba(20,15,12,0)");
+    ctx.fillStyle = gradTop;
+    ctx.fillRect(0, 0, W, 180);
+
+    ctx.restore();
+  }
+
+  // Draw caption with stagger reveal based on scene progress
+  function drawCaption(scene, sceneIdx, progress) {
+    const W = canvas.width, H = canvas.height;
+    ctx.save();
+
+    // Scene number (top-left)
+    ctx.fillStyle = "#f4ede0";
+    ctx.font = "500 22px 'JetBrains Mono', monospace";
+    ctx.textBaseline = "top";
+    ctx.fillText(`SCENE  ${String(sceneIdx + 1).padStart(2, "0")} / 05`, 50, 56);
+
+    // Right side label
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#f4ede0";
+    ctx.globalAlpha = 0.7;
+    ctx.fillText(scene.mood.toUpperCase(), W - 50, 56);
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "left";
+
+    // Caption text — wrap, animate in
+    const fontSpec = "italic 400 44px 'Fraunces', serif";
+    const lines = wrapText(scene.caption, W - 100, fontSpec);
+    const lineHeight = 54;
+
+    // Caption reveal: 0..0.35 of progress
+    const revealRaw = Math.min(1, progress / 0.35);
+    const reveal = easeOut(revealRaw);
+
+    // Caption exit: 0.85..1 of progress
+    const exitRaw = Math.max(0, (progress - 0.85) / 0.15);
+    const exit = easeOut(exitRaw);
+
+    const captionAlpha = (1 - exit) * reveal;
+    const captionShift = (1 - reveal) * 24 + exit * -16;
+
+    const baseY = H - 110 - lines.length * lineHeight;
+
+    // Decorative rule above caption
+    ctx.globalAlpha = captionAlpha * 0.85;
+    ctx.strokeStyle = "#f4ede0";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(50, baseY - 32 + captionShift);
+    ctx.lineTo(110, baseY - 32 + captionShift);
+    ctx.stroke();
+
+    // Caption lines
+    ctx.font = fontSpec;
+    ctx.fillStyle = "#f4ede0";
+    ctx.textBaseline = "alphabetic";
+    lines.forEach((ln, i) => {
+      ctx.globalAlpha = captionAlpha;
+      ctx.fillText(ln, 50, baseY + (i + 1) * lineHeight + captionShift);
+    });
+
+    ctx.restore();
+  }
+
+  function drawGrain(opacity = 0.18) {
+    if (!grainPattern) return;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  function drawTitleCard(story, progress) {
+    const W = canvas.width, H = canvas.height;
+    ctx.save();
+    // Cream paper background
+    ctx.fillStyle = "#f4ede0";
+    ctx.fillRect(0, 0, W, H);
+
+    // Decorative top mark
+    ctx.fillStyle = "#8c2626";
+    ctx.beginPath();
+    ctx.arc(W / 2, H * 0.28, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Top label
+    ctx.fillStyle = "#786a5b";
+    ctx.font = "500 22px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("A SHORT STORY", W / 2, H * 0.28 + 50);
+
+    // Animated reveal: progress 0..1
+    const revealRaw = Math.min(1, progress / 0.4);
+    const reveal = easeOut(revealRaw);
+    const exitRaw = Math.max(0, (progress - 0.85) / 0.15);
+    const exit = exitRaw;
+    const alpha = (1 - exit) * reveal;
+    const shift = (1 - reveal) * 30;
+
+    ctx.globalAlpha = alpha;
+
+    // Title — big italic
+    const titleFont = "italic 400 76px 'Fraunces', serif";
+    const titleLines = wrapText(story.title, W - 120, titleFont);
+    ctx.font = titleFont;
+    ctx.fillStyle = "#1c1816";
+    let ty = H * 0.45 - (titleLines.length - 1) * 40;
+    titleLines.forEach((ln, i) => {
+      ctx.fillText(ln, W / 2, ty + shift + i * 84);
+    });
+
+    // Underline
+    const ulY = ty + titleLines.length * 84 + 30;
+    ctx.strokeStyle = "#8c2626";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 40, ulY + shift);
+    ctx.lineTo(W / 2 + 40, ulY + shift);
+    ctx.stroke();
+
+    // Tagline
+    ctx.font = "400 26px 'Fraunces', serif";
+    ctx.fillStyle = "#3a322d";
+    const tagLines = wrapText(story.tagline, W - 160, "400 26px 'Fraunces', serif");
+    tagLines.forEach((ln, i) => {
+      ctx.fillText(ln, W / 2, ulY + 60 + shift + i * 36);
+    });
+
+    // Bottom mark
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#786a5b";
+    ctx.font = "500 18px 'JetBrains Mono', monospace";
+    ctx.fillText("FOLIO · 2026", W / 2, H - 80);
+
+    ctx.restore();
+  }
+
+  function drawOutro(story, progress) {
+    const W = canvas.width, H = canvas.height;
+    ctx.save();
+    ctx.fillStyle = "#1c1816";
+    ctx.fillRect(0, 0, W, H);
+
+    const reveal = easeOut(Math.min(1, progress / 0.5));
+    ctx.globalAlpha = reveal;
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f4ede0";
+    ctx.font = "italic 400 56px 'Fraunces', serif";
+    ctx.fillText("fin.", W / 2, H / 2 - 10);
+
+    ctx.font = "500 18px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#786a5b";
+    ctx.fillText("MADE WITH FOLIO", W / 2, H / 2 + 60);
+
+    ctx.restore();
+  }
+
+  // ──────── Audio synthesis ────────
+  // Per-mood chord (frequencies) and filter sweep
+  const MOOD_CHORDS = {
+    serene:       [220.00, 277.18, 329.63, 415.30],
+    joyful:       [261.63, 329.63, 392.00, 523.25],
+    tense:        [196.00, 233.08, 277.18, 311.13],
+    melancholic:  [196.00, 233.08, 293.66, 349.23],
+    mysterious:   [184.99, 220.00, 261.63, 311.13],
+    triumphant:   [261.63, 329.63, 392.00, 493.88]
+  };
+
+  let audioCtx = null;
+  let audioDest = null;       // MediaStreamAudioDestinationNode for recording
+  let masterGain = null;
+  let scheduledNodes = [];
+
+  function ensureAudio() {
+    if (audioCtx) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new Ctx();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.7;
+    masterGain.connect(audioCtx.destination);
+    audioDest = audioCtx.createMediaStreamDestination();
+    masterGain.connect(audioDest);
+  }
+
+  function playSceneAudio(mood, startAt, duration) {
+    ensureAudio();
+    const freqs = MOOD_CHORDS[mood] || MOOD_CHORDS.serene;
+    const t0 = audioCtx.currentTime + startAt;
+
+    // Per-scene mix bus
+    const sceneGain = audioCtx.createGain();
+    sceneGain.gain.value = 0;
+    sceneGain.gain.setValueAtTime(0, t0);
+    sceneGain.gain.linearRampToValueAtTime(0.22, t0 + 0.8);
+    sceneGain.gain.setValueAtTime(0.22, t0 + duration - 1.0);
+    sceneGain.gain.linearRampToValueAtTime(0, t0 + duration);
+
+    // Low-pass filter sweep for movement
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(600, t0);
+    filter.frequency.linearRampToValueAtTime(2200, t0 + duration * 0.6);
+    filter.frequency.linearRampToValueAtTime(900, t0 + duration);
+
+    sceneGain.connect(filter);
+    filter.connect(masterGain);
+
+    // Oscillator stack (sine + triangle)
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = i % 2 === 0 ? "sine" : "triangle";
+      osc.frequency.value = f;
+
+      // Slight detune per voice for chorus
+      osc.detune.value = (i - 1.5) * 4;
+
+      // Per-voice gain (lower harmonics softer)
+      const vg = audioCtx.createGain();
+      vg.gain.value = 1.0 / (i + 1.5);
+      osc.connect(vg);
+      vg.connect(sceneGain);
+
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.1);
+      scheduledNodes.push(osc, vg);
+    });
+
+    // Subtle LFO on filter
+    const lfo = audioCtx.createOscillator();
+    lfo.frequency.value = 0.18;
+    const lfoGain = audioCtx.createGain();
+    lfoGain.gain.value = 180;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start(t0);
+    lfo.stop(t0 + duration + 0.1);
+    scheduledNodes.push(lfo, lfoGain, filter, sceneGain);
+  }
+
+  function playTitleSwell(startAt, duration) {
+    ensureAudio();
+    const t0 = audioCtx.currentTime + startAt;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.18, t0 + 0.8);
+    g.gain.setValueAtTime(0.18, t0 + duration - 0.5);
+    g.gain.linearRampToValueAtTime(0, t0 + duration);
+    g.connect(masterGain);
+
+    // Single low drone + 5th
+    [110, 165, 220].forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      o.type = i === 0 ? "sine" : "triangle";
+      o.frequency.value = f;
+      const og = audioCtx.createGain();
+      og.gain.value = 1.0 / (i + 1);
+      o.connect(og); og.connect(g);
+      o.start(t0); o.stop(t0 + duration + 0.1);
+      scheduledNodes.push(o, og);
+    });
+    scheduledNodes.push(g);
+  }
+
+  function stopAllAudio() {
+    scheduledNodes.forEach((n) => {
+      try { n.stop && n.stop(0); n.disconnect && n.disconnect(); } catch (e) {}
+    });
+    scheduledNodes = [];
+  }
+
+  // ──────── Main render loop ────────
+  async function renderVideo() {
+    if (state.rendering) return;
+    state.rendering = true;
+    state.rendered = false;
+
+    // Pre-load all SVG images
+    $("render-btn-label").textContent = "Preparing…";
+    let sceneImages;
+    try {
+      sceneImages = await Promise.all(state.story.scenes.map((s) => svgToImage(s.svg)));
+      await ensureGrainPattern();
+      // Explicitly load every font/weight/style we use on canvas — document.fonts.ready
+      // only resolves for fonts already used in the DOM, which doesn't cover canvas use.
+      await Promise.all([
+        document.fonts.load("italic 400 44px Fraunces"),
+        document.fonts.load("italic 400 76px Fraunces"),
+        document.fonts.load("italic 400 56px Fraunces"),
+        document.fonts.load("400 26px Fraunces"),
+        document.fonts.load("500 22px 'JetBrains Mono'"),
+        document.fonts.load("500 18px 'JetBrains Mono'")
+      ]);
+    } catch (e) {
+      state.rendering = false;
+      toast("Couldn't prepare scenes: " + e.message);
+      $("render-btn-label").textContent = "Render Video";
+      return;
+    }
+
+    // Show canvas, hide overlay
+    $("play-overlay").style.display = "none";
+    $("video-canvas").style.display = "block";
+    $("video-playback").style.display = "none";
+    $("video-status").classList.add("on");
+    $("render-btn-label").textContent = "Recording…";
+    $("render-btn").disabled = true;
+
+    // Set up audio + media streams
+    ensureAudio();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+
+    const videoStream = canvas.captureStream(30);
+    const combined = new MediaStream([
+      ...videoStream.getVideoTracks(),
+      ...audioDest.stream.getAudioTracks()
+    ]);
+
+    // Pick best supported mime — Safari prefers mp4, Chrome/FF prefer webm
+    const mimeCandidates = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+      "video/mp4;codecs=h264,aac",
+      "video/mp4"
+    ];
+    const mime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "video/webm";
+    state.mime = mime;
+    const recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 4_000_000 });
+
+    const chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+
+    const finished = new Promise((resolve) => {
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        if (state.blobUrl) URL.revokeObjectURL(state.blobUrl);
+        state.blobUrl = url;
+        resolve(url);
+      };
+    });
+
+    recorder.start(100);
+
+    // Schedule audio for all scenes upfront
+    const sceneCount = state.story.scenes.length;
+    playTitleSwell(0, TITLE_DURATION);
+    state.story.scenes.forEach((s, i) => {
+      const startAt = TITLE_DURATION + i * SCENE_DURATION - (i > 0 ? CROSSFADE : 0);
+      playSceneAudio(s.mood, startAt, SCENE_DURATION + CROSSFADE);
+    });
+
+    // Render frames at real-time
+    const totalSec = totalDuration(state.story);
+    const startMs = performance.now();
+
+    return new Promise((resolveOuter) => {
+      function frame() {
+        const elapsed = (performance.now() - startMs) / 1000;
+        if (elapsed >= totalSec) {
+          recorder.stop();
+          $("video-status").classList.remove("on");
+          finished.then((url) => {
+            state.rendering = false;
+            state.rendered = true;
+            $("render-btn").disabled = false;
+            $("render-btn-label").textContent = "Re-render";
+            // Swap canvas for the recorded video so user can re-watch with sound + scrub
+            const vid = $("video-playback");
+            vid.src = url;
+            vid.style.display = "block";
+            $("video-canvas").style.display = "none";
+            $("download-btn").style.display = "flex";
+            toast("Film ready — tap play");
+            resolveOuter();
+          });
+          return;
+        }
+
+        // Determine current scene
+        if (elapsed < TITLE_DURATION) {
+          const p = elapsed / TITLE_DURATION;
+          drawTitleCard(state.story, p);
+        } else if (elapsed < TITLE_DURATION + sceneCount * SCENE_DURATION) {
+          const localT = elapsed - TITLE_DURATION;
+          const idx = Math.floor(localT / SCENE_DURATION);
+          const within = (localT - idx * SCENE_DURATION) / SCENE_DURATION;
+
+          drawScene(sceneImages[idx], state.story.scenes[idx], within, 1);
+
+          // Crossfade incoming from next scene at the start
+          if (idx > 0 && within < CROSSFADE / SCENE_DURATION) {
+            const fadeProg = within / (CROSSFADE / SCENE_DURATION);
+            // Overlay prev scene briefly fading out
+            const prevProg = 1 - 0.05;
+            drawScene(sceneImages[idx - 1], state.story.scenes[idx - 1], prevProg, 1 - fadeProg);
+          }
+
+          drawCaption(state.story.scenes[idx], idx, within);
+        } else {
+          const op = (elapsed - TITLE_DURATION - sceneCount * SCENE_DURATION) / OUTRO_DURATION;
+          drawOutro(state.story, op);
+        }
+
+        drawGrain(0.16);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  $("render-btn").addEventListener("click", () => {
+    renderVideo().catch((e) => {
+      console.error(e);
+      toast("Render failed: " + e.message);
+      state.rendering = false;
+      $("render-btn").disabled = false;
+      $("render-btn-label").textContent = "Render Video";
+    });
+  });
+
+  $("play-overlay").addEventListener("click", () => {
+    $("render-btn").click();
+  });
+
+  $("download-btn").addEventListener("click", () => {
+    if (!state.blobUrl) { toast("Render first"); return; }
+    const a = document.createElement("a");
+    a.href = state.blobUrl;
+    const safe = (state.story.title || "folio-story").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const ext = (state.mime || "").includes("mp4") ? "mp4" : "webm";
+    a.download = `${safe}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  function resetVideoStage() {
+    $("play-overlay").style.display = "flex";
+    $("video-canvas").style.display = "block";
+    $("video-playback").style.display = "none";
+    $("video-playback").removeAttribute("src");
+    $("video-status").classList.remove("on");
+    $("download-btn").style.display = "none";
+    $("render-btn-label").textContent = "Render Video";
+    state.rendered = false;
+    // Clear canvas
+    ctx.fillStyle = "#1c1816";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function cleanupVideo() {
+    if (state.blobUrl) {
+      URL.revokeObjectURL(state.blobUrl);
+      state.blobUrl = null;
+    }
+    stopAllAudio();
+  }
+
+  // ──────── Init ────────
+  resetVideoStage();
+  </script>
+</body>
+</html>
